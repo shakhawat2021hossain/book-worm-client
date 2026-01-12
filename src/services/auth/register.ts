@@ -1,6 +1,7 @@
 "use server";
 
 import { serverFetch } from "@/lib/serverFetch";
+import { validate } from "@/lib/validator";
 import { registerSchema } from "@/types/auth";
 import { Role } from "@/types/user";
 
@@ -12,49 +13,38 @@ export async function registerAction(prevState: any, formData: FormData) {
         role: Role.USER
     };
 
+   
+
     // Validate with Zod
-    const parsed = registerSchema.safeParse(rawFormData);
-    console.log(parsed)
+    const validation = validate(rawFormData, registerSchema)
+    console.log("validation")
 
-    if (!parsed.success) {
+    if (!validation.success) {
+        return validate(rawFormData, registerSchema)
+    }
+
+    const validated = validate(rawFormData, registerSchema).data
+    console.log("data", validated)
+
+
+
+    const res = await serverFetch.post("/auth/register", {
+        body: JSON.stringify(validated)
+    });
+    console.log("res", res)
+
+    // Backend response
+    const result = await res.json();;
+    if (!res.ok) {
         return {
             success: false,
-            message: "Validation failed",
-            errors: parsed.error.flatten().fieldErrors,
+            message: result?.message || "Register failed"
         };
     }
 
-    const data = parsed.data;
 
+    console.log("result:", result);
 
-    try {
-        const res = await serverFetch.post("/auth/register", {
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify(data)
-        });
-        // console.log("res", res)
+    return result
 
-        // Backend response
-        const result = await res.json();;
-        if (!res.ok) {
-            return {
-                success: false,
-                message: result?.message || "Register failed"
-            };
-        }
-
-
-        // console.log("result:", result);
-
-        return result
-    } catch (error) {
-        console.error("Registration error:", error);
-        return {
-            success: false,
-            message: "Registration failed. Please try again.",
-            errors: {},
-        };
-    }
 }

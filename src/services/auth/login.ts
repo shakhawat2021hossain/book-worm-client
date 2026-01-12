@@ -27,9 +27,7 @@ export const loginAction = async (_: any, formData: FormData): Promise<any> => {
 
     const res = await serverFetch.post(`/auth/login`, {
         body: JSON.stringify(validated),
-        headers: {
-            "Content-Type": "application/json",
-        },
+        
     });
 
 
