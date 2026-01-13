@@ -48,6 +48,7 @@ import { IUserBookShelf, ReadingStatus } from "@/types/shelf";
 import { getUser } from "@/services/user/getUser";
 import { updateProgress } from "@/services/book/updateProgress";
 import { addToShelf } from "@/services/book/addToShelf";
+import ReviewModal from "@/components/modules/review/ReviewModal";
 
 export default function LibraryPage() {
     const [user, setUser] = useState<IUser | null>(null);
@@ -60,6 +61,15 @@ export default function LibraryPage() {
         ReadingStatus.CURRENTLY_READING
     );
     const [showAddBookModal, setShowAddBookModal] = useState(false);
+    const [reviewModalState, setReviewModalState] = useState<{
+        open: boolean;
+        bookId: string;
+        bookTitle: string;
+    }>({
+        open: false,
+        bookId: "",
+        bookTitle: "",
+    });
 
     useEffect(() => {
         async function loadUser() {
@@ -155,6 +165,21 @@ export default function LibraryPage() {
         }
     };
 
+    // Open review modal
+    const handleOpenReview = (bookId: string, bookTitle: string) => {
+        setReviewModalState({
+            open: true,
+            bookId,
+            bookTitle,
+        });
+    };
+
+    // Refresh reviews after submission
+    const handleReviewSubmitted = () => {
+        // You could refresh the book data here if needed
+        console.log("Review submitted successfully");
+    };
+
     // Calculate library statistics
     const libraryStats = {
         totalBooks: shelves.length,
@@ -226,7 +251,7 @@ export default function LibraryPage() {
 
                     {/* Genre Tag */}
                     <Badge variant="outline" className="absolute bottom-3 left-3 bg-white/90 backdrop-blur-sm">
-                        {book.genre.name || "Friction"}
+                        {book.genre?.name || "Friction"}
                     </Badge>
 
                     {/* Quick Actions Overlay */}
@@ -263,6 +288,19 @@ export default function LibraryPage() {
                                             {status.replace("_", " ")}
                                         </DropdownMenuItem>
                                     ))}
+                                    {/* Add Review Button for READ books */}
+                                    {shelf.status === ReadingStatus.READ && (
+                                        <>
+                                            <Separator className="my-1" />
+                                            <DropdownMenuItem
+                                                onClick={() => handleOpenReview(book._id, book.title)}
+                                                className="text-emerald-700 hover:text-emerald-900 cursor-pointer"
+                                            >
+                                                <Star className="h-3 w-3 mr-2" />
+                                                Write a Review
+                                            </DropdownMenuItem>
+                                        </>
+                                    )}
                                 </DropdownMenuContent>
                             </DropdownMenu>
                         </div>
@@ -302,7 +340,7 @@ export default function LibraryPage() {
                                     {progress.percentage}%
                                 </span>
                             </div>
-                            <Progress value={progress.percentage} className="h-2" indicatorClassName="bg-amber-500" />
+                            <Progress value={progress.percentage} className="h-2 [&>div]:bg-amber-500" />
                             <div className="text-xs text-amber-600 text-center">
                                 {progress.pagesRead} of {book.totalPages} pages
                             </div>
@@ -353,17 +391,167 @@ export default function LibraryPage() {
                         </div>
                     )}
 
-                    {/* Finished Date */}
-                    {shelf.finishedAt && (
-                        <div className="mt-3 pt-3 border-t border-amber-100">
-                            <div className="flex items-center text-xs text-amber-600">
-                                <Calendar className="h-3 w-3 mr-1" />
-                                Finished on {new Date(shelf.finishedAt).toLocaleDateString()}
-                            </div>
+                    {/* Finished Date & Review Button */}
+                    {shelf.status === ReadingStatus.READ && (
+                        <div className="mt-3 space-y-3">
+                            {shelf.finishedAt && (
+                                <div className="flex items-center text-xs text-amber-600">
+                                    <Calendar className="h-3 w-3 mr-1" />
+                                    Finished on {new Date(shelf.finishedAt).toLocaleDateString()}
+                                </div>
+                            )}
+
+                            {/* Review Button for READ books */}
+                            <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handleOpenReview(book._id, book.title)}
+                                className="w-full border-emerald-300 text-emerald-700 hover:bg-emerald-50"
+                            >
+                                <Star className="h-3 w-3 mr-1" />
+                                Write a Review
+                            </Button>
                         </div>
                     )}
                 </CardContent>
             </Card>
+        );
+    };
+
+    // List View Book Item
+    const ListViewBook = ({ shelf }: { shelf: IUserBookShelf }) => {
+        if (!shelf.book) return null;
+        const { book, progress } = shelf;
+        const StatusIcon = getStatusIcon(shelf.status);
+
+        return (
+            <div className="flex flex-col sm:flex-row gap-4 p-4 bg-amber-50 rounded-xl border border-amber-200">
+                <div className="w-full sm:w-32 flex-shrink-0">
+                    <div className="aspect-[2/3] w-full relative overflow-hidden rounded-lg bg-gradient-to-br from-amber-100 to-amber-200">
+                        {book.coverImage ? (
+                            <Image
+                                src={book.coverImage}
+                                alt={book.title}
+                                fill
+                                className="object-cover"
+                            />
+                        ) : (
+                            <div className="absolute inset-0 flex items-center justify-center">
+                                <BookOpen className="h-8 w-8 text-amber-400" />
+                            </div>
+                        )}
+                    </div>
+                </div>
+                <div className="flex-1">
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                        <div>
+                            <h3 className="font-serif font-semibold text-lg text-amber-900">
+                                {book.title}
+                            </h3>
+                            <p className="text-amber-700">{book.author}</p>
+                            <div className="flex items-center gap-2 mt-2">
+                                <Badge className={getStatusColor(shelf.status)}>
+                                    <StatusIcon className="h-3 w-3 mr-1" />
+                                    {shelf.status.replace("_", " ")}
+                                </Badge>
+                                <Badge variant="outline" className="border-amber-300 text-amber-700">
+                                    {book.genre?.name || "Fiction"}
+                                </Badge>
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button variant="ghost" size="sm">
+                                        Actions
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end" className="border-amber-200">
+                                    {Object.values(ReadingStatus).map((status) => (
+                                        <DropdownMenuItem
+                                            key={status}
+                                            onClick={() => handleStatusChange(book._id, status)}
+                                            className="text-amber-700 hover:text-amber-900 cursor-pointer"
+                                        >
+                                            Move to {status.replace("_", " ")}
+                                        </DropdownMenuItem>
+                                    ))}
+                                    <Separator className="bg-amber-200" />
+                                    <DropdownMenuItem
+                                        onClick={() => {
+                                            window.location.href = `/books/${book._id}`;
+                                        }}
+                                        className="text-amber-700 hover:text-amber-900 cursor-pointer"
+                                    >
+                                        View Details
+                                    </DropdownMenuItem>
+                                    {/* Review Button for READ books in list view */}
+                                    {shelf.status === ReadingStatus.READ && (
+                                        <>
+                                            <Separator className="bg-amber-200" />
+                                            <DropdownMenuItem
+                                                onClick={() => handleOpenReview(book._id, book.title)}
+                                                className="text-emerald-700 hover:text-emerald-900 cursor-pointer"
+                                            >
+                                                <Star className="h-3 w-3 mr-2" />
+                                                Write a Review
+                                            </DropdownMenuItem>
+                                        </>
+                                    )}
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        </div>
+                    </div>
+
+                    <div className="mt-4 space-y-3">
+                        <p className="text-sm text-amber-600 line-clamp-2">
+                            {book.description}
+                        </p>
+
+                        {shelf.status === ReadingStatus.CURRENTLY_READING && progress && (
+                            <div className="space-y-2">
+                                <div className="flex items-center justify-between text-sm">
+                                    <span className="text-amber-700">Progress</span>
+                                    <span className="font-medium text-amber-800">
+                                        {progress.percentage}%
+                                    </span>
+                                </div>
+                                <Progress value={progress.percentage} className="h-2 [&>div]:bg-amber-500" />
+                                <div className="text-xs text-amber-600">
+                                    {progress.pagesRead} of {book.totalPages} pages read
+                                </div>
+                            </div>
+                        )}
+
+                        <div className="flex items-center justify-between text-sm text-amber-600">
+                            <div className="flex items-center gap-4">
+                                <span>{book.totalPages} pages</span>
+                                <span>⭐ {book.averageRating?.toFixed(1) || "N/A"}</span>
+                            </div>
+                            {shelf.finishedAt && (
+                                <span className="text-xs">
+                                    Finished on {new Date(shelf.finishedAt).toLocaleDateString()}
+                                </span>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Review Button for READ books in list view */}
+                    {shelf.status === ReadingStatus.READ && (
+                        <div className="mt-4 pt-3 border-t border-amber-200">
+                            <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handleOpenReview(book._id, book.title)}
+                                className="border-emerald-300 text-emerald-700 hover:bg-emerald-50"
+                            >
+                                <Star className="h-3 w-3 mr-1" />
+                                Write a Review
+                            </Button>
+                        </div>
+                    )}
+                </div>
+            </div>
         );
     };
 
@@ -427,8 +615,7 @@ export default function LibraryPage() {
                                 <div className="flex-1">
                                     <Progress
                                         value={libraryStats.currentlyReading ? (libraryStats.currentlyReading / libraryStats.totalBooks) * 100 : 0}
-                                        className="h-1.5"
-                                        indicatorClassName="bg-amber-500"
+                                        className="h-1.5 [&>div]:bg-amber-500"
                                     />
                                 </div>
                                 <span className="text-xs text-amber-600">
@@ -518,8 +705,8 @@ export default function LibraryPage() {
                                                 key={status}
                                                 onClick={() => setActiveTab(status)}
                                                 className={`w-full flex items-center justify-between p-3 rounded-lg transition-colors ${activeTab === status
-                                                        ? "bg-amber-100 text-amber-900"
-                                                        : "hover:bg-amber-50 text-amber-700"
+                                                    ? "bg-amber-100 text-amber-900"
+                                                    : "hover:bg-amber-50 text-amber-700"
                                                     }`}
                                             >
                                                 <div className="flex items-center space-x-3">
@@ -555,8 +742,7 @@ export default function LibraryPage() {
                                     </div>
                                     <Progress
                                         value={(libraryStats.read / libraryStats.readingGoal) * 100}
-                                        className="h-2 bg-amber-100"
-                                        indicatorClassName="bg-emerald-500"
+                                        className="h-2 bg-amber-100 [&>div]:bg-emerald-500"
                                     />
                                 </div>
                                 <Button
@@ -630,116 +816,9 @@ export default function LibraryPage() {
                                     </div>
                                 ) : (
                                     <div className="space-y-4">
-                                        {getFilteredBooks(activeTab).map((shelf) => {
-                                            if (!shelf.book) return null;
-                                            const { book, progress } = shelf;
-                                            const StatusIcon = getStatusIcon(shelf.status);
-
-                                            return (
-                                                <div
-                                                    key={shelf._id}
-                                                    className="flex flex-col sm:flex-row gap-4 p-4 bg-amber-50 rounded-xl border border-amber-200"
-                                                >
-                                                    <div className="w-full sm:w-32 flex-shrink-0">
-                                                        <div className="aspect-[2/3] w-full relative overflow-hidden rounded-lg bg-gradient-to-br from-amber-100 to-amber-200">
-                                                            {book.coverImage ? (
-                                                                <Image
-                                                                    src={book.coverImage}
-                                                                    alt={book.title}
-                                                                    fill
-                                                                    className="object-cover"
-                                                                />
-                                                            ) : (
-                                                                <div className="absolute inset-0 flex items-center justify-center">
-                                                                    <BookOpen className="h-8 w-8 text-amber-400" />
-                                                                </div>
-                                                            )}
-                                                        </div>
-                                                    </div>
-                                                    <div className="flex-1">
-                                                        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
-                                                            <div>
-                                                                <h3 className="font-serif font-semibold text-lg text-amber-900">
-                                                                    {book.title}
-                                                                </h3>
-                                                                <p className="text-amber-700">{book.author}</p>
-                                                                <div className="flex items-center gap-2 mt-2">
-                                                                    <Badge className={getStatusColor(shelf.status)}>
-                                                                        <StatusIcon className="h-3 w-3 mr-1" />
-                                                                        {shelf.status.replace("_", " ")}
-                                                                    </Badge>
-                                                                    <Badge variant="outline" className="border-amber-300 text-amber-700">
-                                                                        {book.genre.name}
-                                                                    </Badge>
-                                                                </div>
-                                                            </div>
-                                                            <div className="flex items-center gap-2">
-                                                                <DropdownMenu>
-                                                                    <DropdownMenuTrigger asChild>
-                                                                        <Button variant="ghost" size="sm">
-                                                                            Actions
-                                                                        </Button>
-                                                                    </DropdownMenuTrigger>
-                                                                    <DropdownMenuContent align="end" className="border-amber-200">
-                                                                        {Object.values(ReadingStatus).map((status) => (
-                                                                            <DropdownMenuItem
-                                                                                key={status}
-                                                                                onClick={() => handleStatusChange(book._id, status)}
-                                                                                className="text-amber-700 hover:text-amber-900 cursor-pointer"
-                                                                            >
-                                                                                Move to {status.replace("_", " ")}
-                                                                            </DropdownMenuItem>
-                                                                        ))}
-                                                                        <Separator className="bg-amber-200" />
-                                                                        <DropdownMenuItem
-                                                                            onClick={() => {
-                                                                                window.location.href = `/books/${book._id}`;
-                                                                            }}
-                                                                            className="text-amber-700 hover:text-amber-900 cursor-pointer"
-                                                                        >
-                                                                            View Details
-                                                                        </DropdownMenuItem>
-                                                                    </DropdownMenuContent>
-                                                                </DropdownMenu>
-                                                            </div>
-                                                        </div>
-
-                                                        <div className="mt-4 space-y-3">
-                                                            <p className="text-sm text-amber-600 line-clamp-2">
-                                                                {book.description}
-                                                            </p>
-
-                                                            {shelf.status === ReadingStatus.CURRENTLY_READING && progress && (
-                                                                <div className="space-y-2">
-                                                                    <div className="flex items-center justify-between text-sm">
-                                                                        <span className="text-amber-700">Progress</span>
-                                                                        <span className="font-medium text-amber-800">
-                                                                            {progress.percentage}%
-                                                                        </span>
-                                                                    </div>
-                                                                    <Progress value={progress.percentage} className="h-2" indicatorClassName="bg-amber-500" />
-                                                                    <div className="text-xs text-amber-600">
-                                                                        {progress.pagesRead} of {book.totalPages} pages read
-                                                                    </div>
-                                                                </div>
-                                                            )}
-
-                                                            <div className="flex items-center justify-between text-sm text-amber-600">
-                                                                <div className="flex items-center gap-4">
-                                                                    <span>{book.totalPages} pages</span>
-                                                                    <span>⭐ {book.averageRating?.toFixed(1) || "N/A"}</span>
-                                                                </div>
-                                                                {shelf.finishedAt && (
-                                                                    <span className="text-xs">
-                                                                        Finished on {new Date(shelf.finishedAt).toLocaleDateString()}
-                                                                    </span>
-                                                                )}
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            );
-                                        })}
+                                        {getFilteredBooks(activeTab).map((shelf) => (
+                                            <ListViewBook key={shelf._id} shelf={shelf} />
+                                        ))}
                                     </div>
                                 )}
                             </CardContent>
@@ -770,6 +849,16 @@ export default function LibraryPage() {
                     </div>
                 </DialogContent>
             </Dialog>
+
+            {/* Review Modal */}
+            <ReviewModal
+                bookId={reviewModalState.bookId}
+                bookTitle={reviewModalState.bookTitle as string}
+                open={reviewModalState.open}
+                onOpenChange={(open: any) => setReviewModalState(prev => ({ ...prev, open }))}
+                onReviewSubmitted={handleReviewSubmitted}
+                userId={user?._id || ""}
+            />
         </div>
     );
 }

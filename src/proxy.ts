@@ -56,7 +56,7 @@ export async function proxy(request: NextRequest) {
     if (accessToken) {
         if (isAdminRoute && userRole !== Role.ADMIN) {
             // Normal user trying to access admin
-            return NextResponse.redirect(new URL("/user/library", request.url));
+            return NextResponse.redirect(new URL("/library", request.url));
         }
 
         if (isUserRoute && userRole === Role.ADMIN) {

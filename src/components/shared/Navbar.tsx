@@ -31,7 +31,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { getUser } from '@/services/user/getUser';
-import { IUser } from '@/types/user';
+import { IUser, Role } from '@/types/user';
 import { deleteCookie } from '@/lib/handleToken';
 
 const navLinks = [
@@ -122,7 +122,7 @@ export default function Navbar() {
                         </span>
                     </Link>
 
-                    
+
 
                     {/* Desktop Navigation */}
                     <nav className="hidden md:flex items-center space-x-1">
@@ -237,39 +237,94 @@ export default function Navbar() {
                                 </div>
 
                                 <DropdownMenuSeparator />
-
-                                {/* Quick Stats */}
-                                <div className="p-3">
-                                    <div className="grid grid-cols-3 gap-2 text-center">
-                                        <div className="space-y-1">
-                                            <div className="flex items-center justify-center">
-                                                <BookOpen className="h-4 w-4 text-amber-600" />
+                                {
+                                    user?.role === Role.USER &&
+                                    <div className="p-3">
+                                        <div className="grid grid-cols-3 gap-2 text-center">
+                                            <div className="space-y-1">
+                                                <div className="flex items-center justify-center">
+                                                    <BookOpen className="h-4 w-4 text-amber-600" />
+                                                </div>
+                                                <p className="text-lg font-bold text-amber-900">
+                                                    {readingStats.booksRead}
+                                                </p>
+                                                <p className="text-xs text-amber-600">Books Read</p>
                                             </div>
-                                            <p className="text-lg font-bold text-amber-900">
-                                                {readingStats.booksRead}
-                                            </p>
-                                            <p className="text-xs text-amber-600">Books Read</p>
-                                        </div>
-                                        <div className="space-y-1">
-                                            <div className="flex items-center justify-center">
-                                                <TrendingUp className="h-4 w-4 text-emerald-600" />
+                                            <div className="space-y-1">
+                                                <div className="flex items-center justify-center">
+                                                    <TrendingUp className="h-4 w-4 text-emerald-600" />
+                                                </div>
+                                                <p className="text-lg font-bold text-amber-900">
+                                                    {readingStats.currentStreak}
+                                                </p>
+                                                <p className="text-xs text-amber-600">Day Streak</p>
                                             </div>
-                                            <p className="text-lg font-bold text-amber-900">
-                                                {readingStats.currentStreak}
-                                            </p>
-                                            <p className="text-xs text-amber-600">Day Streak</p>
-                                        </div>
-                                        <div className="space-y-1">
-                                            <div className="flex items-center justify-center">
-                                                <Bookmark className="h-4 w-4 text-blue-600" />
+                                            <div className="space-y-1">
+                                                <div className="flex items-center justify-center">
+                                                    <Bookmark className="h-4 w-4 text-blue-600" />
+                                                </div>
+                                                <p className="text-lg font-bold text-amber-900">
+                                                    {readingStats.readingGoal}
+                                                </p>
+                                                <p className="text-xs text-amber-600">Goal</p>
                                             </div>
-                                            <p className="text-lg font-bold text-amber-900">
-                                                {readingStats.readingGoal}
-                                            </p>
-                                            <p className="text-xs text-amber-600">Goal</p>
                                         </div>
                                     </div>
-                                </div>
+
+                                }
+                                {
+                                    user?.role === Role.ADMIN &&
+                                    <div className='p-3'>
+                                        <DropdownMenuItem asChild>
+                                            <Link
+                                                href="/dashboard"
+                                                className="flex items-center cursor-pointer text-emerald-700 hover:text-emerald-900"
+                                            >
+                                                Admin Dashboard
+                                            </Link>
+                                        </DropdownMenuItem>
+                                        <DropdownMenuSeparator />
+                                        <DropdownMenuItem asChild>
+                                            <Link
+                                                href="/dashboard/user-management"
+                                                className="flex items-center cursor-pointer text-emerald-700 hover:text-emerald-900"
+                                            >
+                                                User Management
+                                            </Link>
+                                        </DropdownMenuItem>
+                                        <DropdownMenuSeparator />
+                                        <DropdownMenuItem asChild>
+                                            <Link
+                                                href="/dashboard/reviews"
+                                                className="flex items-center cursor-pointer text-emerald-700 hover:text-emerald-900"
+                                            >
+                                                Reviews
+                                            </Link>
+                                        </DropdownMenuItem>
+                                        <DropdownMenuSeparator />
+                                        <DropdownMenuItem asChild>
+                                            <Link
+                                                href="/dashboard/tutorial"
+                                                className="flex items-center cursor-pointer text-emerald-700 hover:text-emerald-900"
+                                            >
+                                                Tutorial
+                                            </Link>
+                                        </DropdownMenuItem>
+                                        <DropdownMenuSeparator />
+                                        <DropdownMenuItem asChild>
+                                            <Link
+                                                href="/dashboard/genre"
+                                                className="flex items-center cursor-pointer text-emerald-700 hover:text-emerald-900"
+                                            >
+                                                Genre
+                                            </Link>
+                                        </DropdownMenuItem>
+                                        <DropdownMenuSeparator />
+
+                                    </div>
+                                }
+
+                                {/* Quick Stats */}
 
                                 <DropdownMenuSeparator />
 
@@ -284,7 +339,7 @@ export default function Navbar() {
                                     </Link>
                                 </DropdownMenuItem>
 
-                                <DropdownMenuItem asChild>
+                                {/* <DropdownMenuItem asChild>
                                     <Link
                                         href="/reading-goals"
                                         className="flex items-center cursor-pointer text-amber-700 hover:text-amber-900"
@@ -292,11 +347,11 @@ export default function Navbar() {
                                         <TrendingUp className="mr-2 h-4 w-4" />
                                         Reading Goals
                                     </Link>
-                                </DropdownMenuItem>
+                                </DropdownMenuItem> */}
 
-                                <DropdownMenuSeparator />
+                                {/* <DropdownMenuSeparator /> */}
 
-                                {user?.role === 'ADMIN' && (
+                                {/* {user?.role === 'ADMIN' && (
                                     <>
                                         <DropdownMenuItem asChild>
                                             <Link
@@ -309,7 +364,7 @@ export default function Navbar() {
                                         </DropdownMenuItem>
                                         <DropdownMenuSeparator />
                                     </>
-                                )}
+                                )} */}
 
                                 <DropdownMenuItem
                                     onClick={handleLogout}

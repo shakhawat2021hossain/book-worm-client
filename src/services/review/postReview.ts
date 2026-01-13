@@ -4,7 +4,7 @@ import { getCookie } from "@/lib/handleToken";
 import { serverFetch } from "@/lib/serverFetch";
 import { IReview } from "@/types/review";
 
-export const createReview = async (payload: { bookId: string; user: string; rating: number; comment: string; }): Promise<IReview | null> => {
+export const createReview = async (payload: { book: string; user: string; rating: number; comment: string; }): Promise<IReview | null> => {
     try {
         const token = await getCookie("accessToken");
 
