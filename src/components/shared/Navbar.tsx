@@ -32,6 +32,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { getUser } from '@/services/user/getUser';
 import { IUser } from '@/types/user';
+import { deleteCookie } from '@/lib/handleToken';
 
 const navLinks = [
     { href: '/dashboard', label: 'Dashboard', icon: Home },
@@ -79,6 +80,7 @@ export default function Navbar() {
     // Handle logout
     const handleLogout = async () => {
         try {
+            await deleteCookie("accessToken")
             // await logout();
             router.push('/login');
         } catch (error) {

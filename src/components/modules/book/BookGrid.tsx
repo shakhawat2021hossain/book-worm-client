@@ -28,7 +28,7 @@ export default function BookGrid({ books }: BookGridProps) {
     };
 
     const navigateToBook = (bookId: string) => {
-        router.push(`/books/${bookId}`);
+        router.push(`/browse/${bookId}`);
     };
 
     if ( books.length === 0) {

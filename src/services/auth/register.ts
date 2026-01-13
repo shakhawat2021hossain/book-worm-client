@@ -6,11 +6,13 @@ import { registerSchema } from "@/types/auth";
 import { Role } from "@/types/user";
 
 export async function registerAction(prevState: any, formData: FormData) {
+    console.log(formData)
     const rawFormData = {
         name: formData.get("name"),
         email: formData.get("email"),
         password: formData.get("password"),
-        role: Role.USER
+        role: Role.USER,
+        photo: formData.get("image") || ""
     };
 
    

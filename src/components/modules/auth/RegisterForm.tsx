@@ -4,9 +4,9 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useActionState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import { toast } from 'sonner';
-import { Mail, Lock, User, Eye, EyeOff, ArrowRight } from 'lucide-react';
+import { Mail, Lock, User, Eye, EyeOff, ArrowRight, ImageIcon } from 'lucide-react';
 import { RegisterFormData, registerSchema } from '@/types/auth';
 import { registerAction } from '@/services/auth/register';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -14,9 +14,12 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Role } from '@/types/user';
 
+const IMGBB_API_KEY = 'YOUR_IMGBB_API_KEY'; // <-- replace with your key
+
 const RegisterForm = () => {
     const router = useRouter();
     const [showPassword, setShowPassword] = useState(false);
+    const [isUploading, setIsUploading] = useState(false);
 
     const form = useForm<RegisterFormData>({
         resolver: zodResolver(registerSchema),
@@ -24,7 +27,8 @@ const RegisterForm = () => {
             name: '',
             email: '',
             password: '',
-            role: Role.USER
+            role: Role.USER,
+            photo: '',
         }
     });
 
@@ -45,9 +49,83 @@ const RegisterForm = () => {
         }
     }, [state, router]);
 
+
+
+    // const imgUpload = async (image: File) => {
+    //     try {
+    //         setIsUploading(true);
+    //         const formData = new FormData();
+    //         formData.append('image', image);
+
+    //         const res = await fetch(`https://api.imgbb.com/1/upload?key=37c60d712bf322e97597883e93903d85`, {
+    //             method: 'POST',
+    //             body: formData,
+    //         });
+
+    //         const { data, success } = await res.json();
+
+    //         if (success && data.url) {
+    //             form.setValue('photo', data.url);
+    //             toast.success('Image uploaded!');
+    //         } else {
+    //             throw new Error('Upload failed');
+    //         }
+    //     } catch (err) {
+    //         console.error(err);
+    //         toast.error('Failed to upload image');
+    //     } finally {
+    //         setIsUploading(false);
+    //     }
+    // };
+
+
+
     return (
         <Form {...form}>
             <form action={formAction} className="space-y-4">
+
+                <input type="hidden" {...form.register("photo")} />
+
+                {/* Image Upload Field */}
+                {/* <FormField
+                    control={form.control}
+                    name="photo"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Profile Image</FormLabel>
+                            <FormControl>
+                                <div className="flex items-center space-x-4">
+                                    <label className="flex items-center cursor-pointer space-x-2 bg-gray-100 px-3 py-2 rounded-md hover:bg-gray-200 transition">
+                                        <ImageIcon className="h-5 w-5 text-muted-foreground" />
+                                        <span>{isUploading ? 'Uploading...' : 'Choose Image'}</span>
+                                        <input
+                                            type="file"
+                                            accept="image/*"
+                                            className="hidden"
+                                            onChange={(e) => {
+                                                if (e.target.files && e.target.files[0]) {
+                                                    imgUpload(e.target.files[0]);
+                                                }
+                                            }}
+                                            disabled={isUploading || isPending}
+                                        />
+                                    </label>
+                                    {field.value && (
+                                        <img
+                                            src={field.value}
+                                            alt="Preview"
+                                            className="h-12 w-12 rounded-full object-cover border border-gray-300"
+                                        />
+                                    )}
+                                </div>
+                            </FormControl>
+                            <FormMessage>{state.errors?.photo?.[0]}</FormMessage>
+                        </FormItem>
+                    )}
+                /> */}
+
+
+                {/* Name Field */}
                 <FormField
                     control={form.control}
                     name="name"
@@ -65,13 +143,12 @@ const RegisterForm = () => {
                                     />
                                 </div>
                             </FormControl>
-                            <FormMessage>
-                                {state.errors?.name?.[0]}
-                            </FormMessage>
+                            <FormMessage>{state.errors?.name?.[0]}</FormMessage>
                         </FormItem>
                     )}
                 />
 
+                {/* Email Field */}
                 <FormField
                     control={form.control}
                     name="email"
@@ -90,13 +167,12 @@ const RegisterForm = () => {
                                     />
                                 </div>
                             </FormControl>
-                            <FormMessage>
-                                {state.errors?.email?.[0]}
-                            </FormMessage>
+                            <FormMessage>{state.errors?.email?.[0]}</FormMessage>
                         </FormItem>
                     )}
                 />
 
+                {/* Password Field */}
                 <FormField
                     control={form.control}
                     name="password"
@@ -120,28 +196,17 @@ const RegisterForm = () => {
                                         className="absolute right-2 top-1/2 -translate-y-1/2 h-7 w-7"
                                         onClick={() => setShowPassword(!showPassword)}
                                     >
-                                        {showPassword ? (
-                                            <EyeOff className="h-4 w-4" />
-                                        ) : (
-                                            <Eye className="h-4 w-4" />
-                                        )}
+                                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                                     </Button>
                                 </div>
                             </FormControl>
-                            <FormMessage>
-                                {state.errors?.password?.[0]}
-                            </FormMessage>
+                            <FormMessage>{state.errors?.password?.[0]}</FormMessage>
                         </FormItem>
                     )}
                 />
 
-                
-
-                <Button
-                    type="submit"
-                    className="w-full"
-                    disabled={isPending}
-                >
+                {/* Submit Button */}
+                <Button type="submit" className="w-full" disabled={isPending || isUploading}>
                     {isPending ? (
                         <div className="flex items-center">
                             <div className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
