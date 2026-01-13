@@ -14,7 +14,7 @@ export const getAllGenre = async (): Promise<IGenre[] | null> => {
                 Authorization: `${token}`,
             },
         });
-        console.log("res", res)
+        // console.log("res", res)
 
         if (!res.ok) {
             console.log("Genre fetch failed");
@@ -24,7 +24,7 @@ export const getAllGenre = async (): Promise<IGenre[] | null> => {
         const result = await res.json()
 
 
-        console.log("result", result)
+        // console.log("result", result)
 
         return result?.data;
     } catch (error) {

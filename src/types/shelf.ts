@@ -1,3 +1,5 @@
+import { IBook } from "./book";
+
 export enum ReadingStatus {
     WANT_TO_READ = "WANT_TO_READ",
     CURRENTLY_READING = "CURRENTLY_READING",
@@ -12,7 +14,8 @@ export interface IUserBookShelfProgress {
 }
 
 export interface IUserBookShelf {
-    book: string;                    // Book ID (ObjectId)
+    _id: string;
+    book: IBook;                    // Book ID (ObjectId)
     status: ReadingStatus;           // Which shelf
     progress?: IUserBookShelfProgress; // Only if currently reading
     finishedAt?: Date;               // Date when user finished the book (status = READ)

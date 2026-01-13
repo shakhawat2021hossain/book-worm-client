@@ -15,7 +15,7 @@ export async function proxy(request: NextRequest) {
     if (accessToken) {
         try {
             const verifiedToken = jwt.verify(accessToken, process.env.ACCESS_TOKEN_SECRET as string) as JwtPayload;
-            console.log("verify token proxy", verifiedToken)
+            // console.log("verify token proxy", verifiedToken)
             userRole = verifiedToken.role;
 
         } catch (error: any) {
