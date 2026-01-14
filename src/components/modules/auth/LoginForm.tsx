@@ -36,14 +36,13 @@ const LoginForm = () => {
     useEffect(() => {
         if (state.success) {
             toast.success(state.message || 'Login successful!');
-            if (state.redirectTo) {
-                router.push(state.redirectTo);
-            }
+            router.push("/browse");
+
         } else if (state.message && !state.success) {
             toast.error(state.message);
         }
     }, [state, router]);
-    
+
     return (
         <Form {...form}>
             <form action={formAction} className="space-y-4">

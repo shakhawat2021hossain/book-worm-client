@@ -1,28 +1,32 @@
-import jwt, { JwtPayload } from 'jsonwebtoken';
+import jwt, { JwtPayload } from "jsonwebtoken";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { deleteCookie, getCookie } from "./lib/handleToken";
 import { Role } from "./types/user";
 
 export async function proxy(request: NextRequest) {
-
     const { pathname } = request.nextUrl;
-    const accessToken = await getCookie("accessToken") || null;
 
-
+    const accessToken = (await getCookie("accessToken")) || null;
     let userRole: Role | null = null;
 
+    // ─────────────────────────────────────────────
+    // Decode & verify token
+    // ─────────────────────────────────────────────
     if (accessToken) {
         try {
-            const verifiedToken = jwt.verify(accessToken, process.env.ACCESS_TOKEN_SECRET as string) as JwtPayload;
-            // console.log("verify token proxy", verifiedToken)
-            userRole = verifiedToken.role;
+            const decoded = jwt.verify(
+                accessToken,
+                process.env.ACCESS_TOKEN_SECRET as string
+            ) as JwtPayload;
 
+            userRole = decoded.role as Role;
         } catch (error: any) {
-            console.error("[AUTH] token verification failed:", error?.message || error);
+            console.error("[AUTH] Invalid token:", error?.message || error);
 
+            // Avoid redirect loop if env is broken
             if (!process.env.ACCESS_TOKEN_SECRET) {
-                console.warn("[AUTH] ACCESS_TOKEN_SECRET is not set; allowing request to proceed to avoid redirect loop.");
+                console.warn("[AUTH] ACCESS_TOKEN_SECRET missing. Skipping auth guard.");
                 return NextResponse.next();
             }
 
@@ -31,47 +35,70 @@ export async function proxy(request: NextRequest) {
         }
     }
 
-
-
-    // 1️⃣ Public routes
+    // ─────────────────────────────────────────────
+    // Route classification
+    // ─────────────────────────────────────────────
     const publicRoutes = ["/login", "/register"];
-    const isPublicRoute = publicRoutes.some((route) => pathname.startsWith(route));
+    const isPublicRoute = publicRoutes.some(route =>
+        pathname.startsWith(route)
+    );
 
-    // 2️⃣ Protected routes
-    const isAdminRoute = pathname.startsWith("/admin");
-    const isUserRoute = pathname.startsWith("/user") || pathname === "/";
+    const isAdminRoute = pathname.startsWith("/dashboard");
+    const isUserRoute = pathname.startsWith("/user") || pathname.startsWith("/library");
 
-    // 🔹 Logged-in users trying to access login/register → redirect to default
-    if (isPublicRoute && accessToken) {
-        if (userRole === Role.ADMIN) return NextResponse.redirect(new URL("/admin/dashboard", request.url));
-        return NextResponse.redirect(new URL("/user/library", request.url));
+    // ─────────────────────────────────────────────
+    // Root route "/" → always redirect
+    // ─────────────────────────────────────────────
+    if (pathname === "/") {
+        if (!accessToken) {
+            return NextResponse.redirect(new URL("/login", request.url));
+        }
+
+        return userRole === Role.ADMIN
+            ? NextResponse.redirect(new URL("/dashboard", request.url))
+            : NextResponse.redirect(new URL("/library", request.url));
     }
 
-    // 🔹 Accessing protected route without auth → redirect to login
+    // ─────────────────────────────────────────────
+    // Public routes
+    // ─────────────────────────────────────────────
+    if (isPublicRoute && accessToken) {
+        return userRole === Role.ADMIN
+            ? NextResponse.redirect(new URL("/dashboard", request.url))
+            : NextResponse.redirect(new URL("/library", request.url));
+    }
+
+    // ─────────────────────────────────────────────
+    // Protected routes (not logged in)
+    // ─────────────────────────────────────────────
     if (!isPublicRoute && !accessToken) {
         return NextResponse.redirect(new URL("/login", request.url));
     }
 
-    // 🔹 Role-based access control
+    // ─────────────────────────────────────────────
+    // Role-based access control
+    // ─────────────────────────────────────────────
     if (accessToken) {
+        // User trying to access admin
         if (isAdminRoute && userRole !== Role.ADMIN) {
-            // Normal user trying to access admin
             return NextResponse.redirect(new URL("/library", request.url));
         }
 
+        // Admin trying to access user pages
         if (isUserRoute && userRole === Role.ADMIN) {
-            // Admin trying to access user route
-            return NextResponse.redirect(new URL("/admin/dashboard", request.url));
+            return NextResponse.redirect(new URL("/dashboard", request.url));
         }
     }
 
-    // 🔹 All other cases → continue
+    // ─────────────────────────────────────────────
+    // Allow request
+    // ─────────────────────────────────────────────
     return NextResponse.next();
 }
 
-// Match all frontend routes except API, Next.js internals, and static files
+// Exclude API & static files
 export const config = {
     matcher: [
-        "/((?!api|_next|_static|favicon.ico|sitemap.xml|robots.txt).*)",
+        "/((?!api|_next|_static|favicon.ico|robots.txt|sitemap.xml).*)",
     ],
 };
