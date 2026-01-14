@@ -101,7 +101,7 @@ export default function SimpleReviewModal({
                         value={comment}
                         onChange={(e) => setComment(e.target.value)}
                         placeholder="What did you think of this book?"
-                        className="bg-amber-50 border-amber-200 min-h-[100px]"
+                        className="bg-amber-50 border-amber-200 min-h-25"
                         disabled={isSubmitting}
                     />
                 </div>
