@@ -19,11 +19,12 @@ interface AdminLayoutProps {
 }
 
 const adminLinks = [
-  { href: '/admin', label: 'Dashboard', icon: TrendingUp },
-  { href: '/admin/books', label: 'Books', icon: BookOpen },
-  { href: '/admin/users', label: 'Users', icon: User },
-  { href: '/admin/reviews', label: 'Reviews', icon: Bookmark },
-  { href: '/admin/tutorials', label: 'Tutorials', icon: Youtube },
+  { href: '/dashboard', label: 'Dashboard', icon: TrendingUp },
+  { href: '/dashboard/create-book', label: 'Create Book', icon: BookOpen },
+  { href: '/dashboard/users', label: 'Users', icon: User },
+  { href: '/dashboard/reviews', label: 'Reviews', icon: Bookmark },
+  { href: '/dashboard/books', label: 'Books', icon: BookOpen },
+  { href: '/dashboard/tutorials', label: 'Tutorials', icon: Youtube },
 ];
 
 export default function AdminLayout({ children, user }: AdminLayoutProps) {
@@ -49,7 +50,7 @@ export default function AdminLayout({ children, user }: AdminLayoutProps) {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`flex items-center px-3 py-2 rounded-md transition-colors ${isActive ? 'bg-amber-100 text-amber-900' : 'text-gray-700 hover:bg-amber-100'
+                className={`flex items-center px-3 py-2 rounded-md transition-colors ${isActive ? 'bg-blue-50 text-blue-700' : 'text-gray-700 hover:bg-blue-100'
                   }`}
               >
                 <Icon className="h-5 w-5 mr-2" />

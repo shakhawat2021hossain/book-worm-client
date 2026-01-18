@@ -6,18 +6,12 @@ import Image from 'next/image';
 import {
     Star,
     BookOpen,
-    Globe,
-    Calendar,
-    Hash,
     Bookmark,
     BookmarkCheck,
-    Eye,
     ChevronLeft,
     Share2,
     Heart,
     TrendingUp,
-    Users,
-    CheckCircle,
     Plus,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -30,25 +24,21 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { addToShelf } from '@/services/book/addToShelf';
 
 import { Card, CardContent } from '@/components/ui/card';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { IBook } from '@/types/book';
 import { IReview } from '@/types/review';
 import { ReadingStatus } from '@/types/shelf';
 import { getBookDetails } from '@/services/book/getBook';
 import { toast } from 'sonner';
-import { getApprovedReviews } from '@/services/review/getReview';
 import BookDetailsSkeleton from '@/components/modules/book/BookSkeleton';
 import BookDetails from '@/components/modules/book/BookDetails';
+import { getApprovedReviews } from '@/services/review/getReview';
 
-interface BookDetailsPageProps {
-    params: Promise<{ id: string }>;
-}
 
-export default function BookDetailsPage({ params }: BookDetailsPageProps) {
+
+export default function BookDetailsPage() {
     const [book, setBook] = useState<IBook | null>(null);
     const [reviews, setReviews] = useState<IReview[]>([]);
     const [loading, setLoading] = useState(true);
@@ -57,7 +47,7 @@ export default function BookDetailsPage({ params }: BookDetailsPageProps) {
     const [isInLibrary, setIsInLibrary] = useState(false);
     const router = useRouter();
     const { id } = useParams();
-
+    console.log(id)
     useEffect(() => {
         loadBookDetails();
     }, [id]);
@@ -72,8 +62,6 @@ export default function BookDetailsPage({ params }: BookDetailsPageProps) {
 
             setBook(bookData);
             setReviews(reviewsData || []);
-
-
         } catch (error) {
             console.error('Failed to load book details:', error);
             toast('Failed to load book details');
@@ -81,6 +69,7 @@ export default function BookDetailsPage({ params }: BookDetailsPageProps) {
             setLoading(false);
         }
     };
+
 
     const handleAddToShelf = async (status: ReadingStatus) => {
         try {
@@ -139,7 +128,7 @@ export default function BookDetailsPage({ params }: BookDetailsPageProps) {
             case ReadingStatus.CURRENTLY_READING:
                 return 'bg-amber-100 text-amber-800 border-amber-200';
             case ReadingStatus.READ:
-                return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+                return 'bg-green-100 text-green-800 border-green-200';
             default:
                 return 'bg-gray-100 text-gray-800';
         }
@@ -154,7 +143,6 @@ export default function BookDetailsPage({ params }: BookDetailsPageProps) {
         return `${Math.ceil(hours / 24)} days`;
     };
 
-
     if (loading) {
         return <BookDetailsSkeleton />;
     }
@@ -162,15 +150,15 @@ export default function BookDetailsPage({ params }: BookDetailsPageProps) {
     if (!book) {
         return (
             <div className="container mx-auto px-4 py-16 text-center">
-                <h1 className="text-3xl font-serif font-bold text-amber-900 mb-4">
+                <h1 className="text-3xl font-bold text-gray-900 mb-4">
                     Book Not Found
                 </h1>
-                <p className="text-amber-700 mb-8">
+                <p className="text-gray-600 mb-8">
                     The book you're looking for doesn't exist or has been removed.
                 </p>
                 <Button
                     onClick={() => router.push('/browse')}
-                    className="bg-amber-700 hover:bg-amber-800 text-amber-50"
+                    className="bg-blue-600 hover:bg-blue-700 text-white"
                 >
                     <ChevronLeft className="mr-2 h-4 w-4" />
                     Browse Books
@@ -180,13 +168,13 @@ export default function BookDetailsPage({ params }: BookDetailsPageProps) {
     }
 
     return (
-        <div className="min-h-screen bg-linear-to-b from-amber-50 to-white">
-            <div className="container mx-auto px-4 py-8">
+        <div className="min-h-screen bg-gray-50">
+            <div className="px-4 py-8  max-w-7xl mx-auto">
                 {/* Back Button */}
                 <Button
                     variant="ghost"
                     onClick={() => router.back()}
-                    className="mb-6 text-amber-700 hover:text-amber-900 hover:bg-amber-100"
+                    className="mb-6 text-gray-600 hover:text-gray-900 hover:bg-gray-100"
                 >
                     <ChevronLeft className="mr-2 h-4 w-4" />
                     Back
@@ -197,7 +185,7 @@ export default function BookDetailsPage({ params }: BookDetailsPageProps) {
                     <div className="lg:col-span-1">
                         <div className="sticky top-8 space-y-6">
                             {/* Book Cover */}
-                            <div className="relative aspect-2/3 w-full overflow-hidden rounded-2xl shadow-2xl bg-linear-to-br from-amber-100 to-amber-200">
+                            <div className="relative aspect-2/3 w-full overflow-hidden rounded-xl shadow-lg bg-linear-to-br from-blue-50 to-gray-100">
                                 {book.coverImage ? (
                                     <Image
                                         src={book.coverImage}
@@ -208,14 +196,14 @@ export default function BookDetailsPage({ params }: BookDetailsPageProps) {
                                     />
                                 ) : (
                                     <div className="absolute inset-0 flex items-center justify-center">
-                                        <BookOpen className="h-24 w-24 text-amber-400" />
+                                        <BookOpen className="h-24 w-24 text-blue-400" />
                                     </div>
                                 )}
 
                                 {/* Best Seller Badge */}
                                 {book.totalShelved > 100 && (
                                     <div className="absolute top-4 left-4">
-                                        <Badge className="bg-amber-500 hover:bg-amber-600 text-amber-50 border-0">
+                                        <Badge className="bg-blue-600 hover:bg-blue-700 text-white border-0">
                                             <TrendingUp className="h-3 w-3 mr-1" />
                                             Popular
                                         </Badge>
@@ -224,7 +212,7 @@ export default function BookDetailsPage({ params }: BookDetailsPageProps) {
 
                                 {/* Rating Badge */}
                                 <div className="absolute bottom-4 right-4">
-                                    <Badge className="bg-white/90 backdrop-blur-sm border-amber-300 text-amber-800">
+                                    <Badge className="bg-white/90 backdrop-blur-sm border-gray-300 text-gray-800">
                                         <Star className="h-3 w-3 mr-1 fill-amber-500 text-amber-500" />
                                         {book.averageRating?.toFixed(1) || '4.5'}
                                     </Badge>
@@ -250,14 +238,14 @@ export default function BookDetailsPage({ params }: BookDetailsPageProps) {
                                             <Button
                                                 variant="outline"
                                                 onClick={() => setShowAddToShelfDialog(true)}
-                                                className="border-amber-300 text-amber-700 hover:bg-amber-50"
+                                                className="border-gray-300 text-gray-700 hover:bg-gray-50"
                                             >
                                                 Change Shelf
                                             </Button>
                                         </div>
 
                                         {shelfStatus === ReadingStatus.CURRENTLY_READING && (
-                                            <Button className="w-full bg-amber-700 hover:bg-amber-800 text-amber-50">
+                                            <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white">
                                                 <BookOpen className="mr-2 h-4 w-4" />
                                                 Update Progress
                                             </Button>
@@ -266,14 +254,14 @@ export default function BookDetailsPage({ params }: BookDetailsPageProps) {
                                 ) : (
                                     <Dialog open={showAddToShelfDialog} onOpenChange={setShowAddToShelfDialog}>
                                         <DialogTrigger asChild>
-                                            <Button className="w-full bg-amber-700 hover:bg-amber-800 text-amber-50">
+                                            <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white">
                                                 <Plus className="mr-2 h-4 w-4" />
                                                 Add to My Library
                                             </Button>
                                         </DialogTrigger>
-                                        <DialogContent className="border-amber-200">
+                                        <DialogContent className="border-gray-200">
                                             <DialogHeader>
-                                                <DialogTitle className="text-amber-900">
+                                                <DialogTitle className="text-gray-900">
                                                     Add to Library
                                                 </DialogTitle>
                                             </DialogHeader>
@@ -285,12 +273,12 @@ export default function BookDetailsPage({ params }: BookDetailsPageProps) {
                                                             key={status}
                                                             variant="outline"
                                                             onClick={() => handleAddToShelf(status)}
-                                                            className="w-full justify-start border-amber-200 hover:border-amber-300 hover:bg-amber-50 text-amber-800"
+                                                            className="w-full justify-start border-gray-200 hover:border-blue-300 hover:bg-blue-50 text-gray-700"
                                                         >
                                                             <Icon className="mr-3 h-5 w-5" />
                                                             <div className="text-left">
                                                                 <div className="font-medium">{getStatusLabel(status)}</div>
-                                                                <div className="text-xs text-amber-600">
+                                                                <div className="text-xs text-gray-600">
                                                                     {status === ReadingStatus.WANT_TO_READ && 'Save for later'}
                                                                     {status === ReadingStatus.CURRENTLY_READING && 'Start reading now'}
                                                                     {status === ReadingStatus.READ && 'Mark as completed'}
@@ -308,14 +296,14 @@ export default function BookDetailsPage({ params }: BookDetailsPageProps) {
                                 <div className="grid grid-cols-2 gap-3">
                                     <Button
                                         variant="outline"
-                                        className="border-amber-300 text-amber-700 hover:bg-amber-50"
+                                        className="border-gray-300 text-gray-700 hover:bg-gray-50"
                                     >
                                         <Heart className="mr-2 h-4 w-4" />
                                         Wishlist
                                     </Button>
                                     <Button
                                         variant="outline"
-                                        className="border-amber-300 text-amber-700 hover:bg-amber-50"
+                                        className="border-gray-300 text-gray-700 hover:bg-gray-50"
                                     >
                                         <Share2 className="mr-2 h-4 w-4" />
                                         Share
@@ -324,37 +312,37 @@ export default function BookDetailsPage({ params }: BookDetailsPageProps) {
                             </div>
 
                             {/* Quick Stats */}
-                            <Card className="border-amber-200">
+                            <Card className="border-gray-200 bg-white">
                                 <CardContent className="p-4">
-                                    <h3 className="font-medium text-amber-900 mb-3">Book Stats</h3>
+                                    <h3 className="font-medium text-gray-900 mb-3">Book Stats</h3>
                                     <div className="space-y-3">
                                         <div className="flex items-center justify-between">
-                                            <span className="text-sm text-amber-700">Rating</span>
-                                            <span className="font-medium text-amber-900">
+                                            <span className="text-sm text-gray-600">Rating</span>
+                                            <span className="font-medium text-gray-900">
                                                 {book.averageRating?.toFixed(1) || 'N/A'}
-                                                <span className="text-amber-600 text-sm ml-1">
+                                                <span className="text-gray-500 text-sm ml-1">
                                                     ({book.totalReviews || 0} reviews)
                                                 </span>
                                             </span>
                                         </div>
-                                        <Separator className="bg-amber-200" />
+                                        <Separator className="bg-gray-200" />
                                         <div className="flex items-center justify-between">
-                                            <span className="text-sm text-amber-700">Readers</span>
-                                            <span className="font-medium text-amber-900">
+                                            <span className="text-sm text-gray-600">Readers</span>
+                                            <span className="font-medium text-gray-900">
                                                 {book.totalShelved || 0} saved
                                             </span>
                                         </div>
-                                        <Separator className="bg-amber-200" />
+                                        <Separator className="bg-gray-200" />
                                         <div className="flex items-center justify-between">
-                                            <span className="text-sm text-amber-700">Pages</span>
-                                            <span className="font-medium text-amber-900">
+                                            <span className="text-sm text-gray-600">Pages</span>
+                                            <span className="font-medium text-gray-900">
                                                 {book.totalPages || 'N/A'}
                                             </span>
                                         </div>
-                                        <Separator className="bg-amber-200" />
+                                        <Separator className="bg-gray-200" />
                                         <div className="flex items-center justify-between">
-                                            <span className="text-sm text-amber-700">Read Time</span>
-                                            <span className="font-medium text-amber-900">
+                                            <span className="text-sm text-gray-600">Read Time</span>
+                                            <span className="font-medium text-gray-900">
                                                 {calculateReadTime()}
                                             </span>
                                         </div>
@@ -365,10 +353,9 @@ export default function BookDetailsPage({ params }: BookDetailsPageProps) {
                     </div>
 
                     {/* Right Column - Book Details */}
-                   <BookDetails book={book} reviews={reviews}/>
+                    <BookDetails book={book} reviews={reviews}/>
                 </div>
             </div>
         </div>
     );
 }
-

@@ -42,7 +42,7 @@ export const getBookDetails = async (id: string): Promise<IBook | null> => {
                 Authorization: `${token}`,
             },
         });
-        console.log("book res", res)
+        // console.log("book res", res)
 
         if (!res.ok) {
             console.log("book fetch failed");
@@ -51,7 +51,7 @@ export const getBookDetails = async (id: string): Promise<IBook | null> => {
 
         const result = await res.json()
 
-        console.log("book result", result)
+        // console.log("book result", result)
 
         return result?.data;
     } catch (error) {

@@ -112,7 +112,7 @@ export default function BooksTable({ books }: BooksTableProps) {
                                     <TableCell>{book.author}</TableCell>
                                     <TableCell>
                                         <Badge variant="outline" className="font-normal">
-                                            {book.genre.name}
+                                            {book.genre}
                                         </Badge>
                                     </TableCell>
                                     {/* <TableCell>

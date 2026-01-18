@@ -12,7 +12,7 @@ export async function registerAction(prevState: any, formData: FormData) {
         email: formData.get("email"),
         password: formData.get("password"),
         role: Role.USER,
-        photo: formData.get("image") || ""
+        // photo: formData.get("image") || ""
     };
 
    

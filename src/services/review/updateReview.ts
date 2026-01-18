@@ -12,21 +12,21 @@ export const updateReviewStatus = async (payload: { id: string; status: ReviewSt
             headers: {
                 Authorization: `${token}`,
             },
-            body: JSON.stringify(payload.status),
+            body: JSON.stringify({status: payload.status}),
         });
 
-        console.log(res, "res progress")
+        console.log(res, "res status")
 
         if (!res.ok) {
-            console.log("update progress failed", await res.text());
+            console.log("update review status failed", await res.text());
             return null;
         }
 
         const result = await res.json();
-        console.log(result, "result progress")
+        console.log(result, "result review status update")
         return result?.data || result || null;
     } catch (error) {
-        console.log("Error updating progress:", error);
+        console.log("Error updating review status:", error);
         return null;
     }
 };

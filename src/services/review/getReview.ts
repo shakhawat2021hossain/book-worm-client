@@ -3,6 +3,7 @@ import { serverFetch } from "@/lib/serverFetch";
 import { IReview } from "@/types/review";
 
 export const getApprovedReviews = async(bookId: string): Promise<IReview[] | null> => {
+    console.log("call")
     const token = await getCookie("accessToken");
 
     try {
@@ -12,7 +13,7 @@ export const getApprovedReviews = async(bookId: string): Promise<IReview[] | nul
                 Authorization: `${token}`,
             },
         });
-        // console.log("res", res)
+        console.log("res approved rev", res)
 
         if (!res.ok) {
             console.log("Review fetch failed");
@@ -22,7 +23,7 @@ export const getApprovedReviews = async(bookId: string): Promise<IReview[] | nul
         const result = await res.json()
 
 
-        // console.log("result", result)
+        console.log("result pproved rev", result)
 
         return result?.data;
     } catch (error) {
